@@ -1,30 +1,39 @@
 # IMDb Movie Review Sentiment Classification
 
-A complete NLP classification project using the IMDb 50K movie-review dataset.
+An NLP project that uses machine learning to classify IMDb movie reviews as positive or negative.
 
-## Problem
-Given a movie review, predict whether its sentiment is `positive` or `negative`.
+## 1. Project overview
 
-- **Task:** Binary text classification
-- **Input column:** `review`
-- **Target column:** `sentiment`
-- **Dataset:** [IMDb Dataset of 50K Movie Reviews](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews)
-- **Dataset size:** 50,000 rows in the supplied CSV
+- **Task:** Binary sentiment classification
+- **Dataset:** IMDb 50K Movie Reviews
+- **Input:** Movie review text (`review`)
+- **Target:** Sentiment (`sentiment`)
 - **Language:** English
-- **License:** Check the license displayed on the Kaggle dataset page and record the exact license here before publishing.
+- **Models:** Logistic Regression, Multinomial Naive Bayes, Linear SVM
+- **Best model:** TF-IDF + Linear SVM
 
-## Project structure
+The objective is to investigate how different traditional machine-learning algorithms perform when classifying movie-review sentiment.
+
+## 2. Dataset
+
+The dataset was obtained from Kaggle:
+
+[IMDb Dataset of 50K Movie Reviews](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews)
+
+The original CSV contains 50,000 reviews, with 25,000 positive and 25,000 negative labels. After cleaning and removing duplicate review text, the processed dataset contains 49,578 reviews.
+
+**Dataset license:** Check the license shown on the Kaggle dataset page and record its exact name before redistributing the dataset. The dataset itself is not included in this repository.
+
+## 3. Project structure
 
 ```text
-imdb-sentiment-project/
+imdb-sentiment-analysis/
 ├── data/
-│   ├── raw/                  # Put the original Kaggle CSV here
-│   ├── processed/            # Cleaned CSV created by the script
 │   └── README.md
 ├── docs/
-│   └── project_paper.md      # 3–5 page paper template
-├── models/                   # Best fitted pipeline saved here
-├── results/                  # Metrics, reports and error analysis
+│   └── project_paper.md
+├── models/
+├── results/
 ├── src/
 │   ├── __init__.py
 │   ├── config.py
@@ -33,149 +42,151 @@ imdb-sentiment-project/
 │   ├── train.py
 │   └── predict.py
 ├── .gitignore
-├── requirements.txt
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
-## 1. Set up
+Generated datasets and model files are excluded from version control by `.gitignore`. The scripts recreate them locally.
 
-Use Python 3.10 or newer.
+## 4. Installation
+
+Python 3.10 or newer is recommended.
+
+Create a virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it:
+Activate it on Windows:
 
-**Windows**
 ```bash
 .venv\Scripts\activate
 ```
 
-**macOS/Linux**
-```bash
-source .venv/bin/activate
-```
-
-Install packages:
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## 2. Put the dataset in the correct location
-
-Download the CSV from Kaggle and place it here:
+Download the dataset from Kaggle and place `IMDB Dataset.csv` in:
 
 ```text
 data/raw/IMDB Dataset.csv
 ```
 
-Do not upload the raw dataset to GitHub unless its license permits redistribution. The `.gitignore` excludes raw and processed data by default.
+## 5. Run the project
 
-## 3. Run the project in order
+Run the following commands from the project root.
 
-Run commands from the project root folder.
-
-### Step A — Explore the raw data
+**Step 1 — Explore the dataset**
 
 ```bash
 python -m src.explore
 ```
 
-This reports row and column counts, missing values, duplicate reviews, label counts, review lengths and HTML-tag frequency.
-
-### Step B — Clean the dataset
+**Step 2 — Clean the data**
 
 ```bash
 python -m src.data_processing
 ```
 
-This creates:
-
-```text
-data/processed/imdb_reviews_clean.csv
-```
-
-The script:
-- checks the required columns;
-- removes missing or empty reviews;
-- normalizes sentiment labels;
-- decodes HTML entities and removes HTML tags;
-- normalizes whitespace;
-- checks duplicate reviews for conflicting labels;
-- removes duplicate review text;
-- saves only `review` and `sentiment`.
-
-### Step C — Train and compare models
+**Step 3 — Train and evaluate the models**
 
 ```bash
 python -m src.train
 ```
 
-Three approaches are compared on identical train, validation and test partitions:
-
-1. TF-IDF + Logistic Regression
-2. TF-IDF + Multinomial Naive Bayes
-3. TF-IDF + Linear Support Vector Machine
-
-The training script:
-- creates a stratified split;
-- fits every vectorizer on training text only;
-- selects the best model using validation macro F1;
-- evaluates the selected model once on the held-out test set;
-- compares unigram TF-IDF with unigram + bigram TF-IDF;
-- saves metrics, a confusion matrix, classification report and misclassified examples;
-- saves the selected fitted pipeline.
-
-### Step D — Predict new reviews
+**Step 4 — Predict new reviews**
 
 ```bash
 python -m src.predict
 ```
 
-The prediction script loads the saved pipeline and predicts three example reviews. Replace those examples with your own original sentences before submission.
+## 6. Methodology
 
-## 4. Evaluation
+The project follows a supervised text-classification workflow:
 
-The project reports:
-- Accuracy
-- Precision, recall and F1 for each class
-- Macro F1
-- Confusion matrix
-- At least five misclassified test examples
+1. Explore the raw dataset.
+2. Clean HTML markup, whitespace and sentiment labels.
+3. Remove missing, empty and duplicate reviews.
+4. Split the data into stratified training, validation and test sets.
+5. Convert review text into numerical features using TF-IDF.
+6. Train and compare three machine-learning classifiers.
+7. Select the best model using validation macro F1.
+8. Evaluate all three approaches on the same held-out test set.
+9. Analyze misclassified reviews.
+10. Save the selected fitted pipeline.
 
-Macro F1 gives equal importance to positive and negative classes. The dataset is balanced, but reporting per-class metrics is still useful.
+The split uses a fixed random seed. The approximate proportions are 65% training, 15% validation and 20% testing.
 
-## 5. Important methodology
+TF-IDF uses unigrams and bigrams in the main model comparison. English stopword removal is not applied, preserving negation words such as `not` and `never`.
 
-- Duplicate reviews are removed before splitting.
-- Train, validation and test sets are stratified.
-- Vectorizers are fitted only on the training partition.
-- Validation macro F1 selects the model.
-- The test set is kept out of model selection.
-- No English stopword list is used in the main models, so words such as `not` and `never` are retained.
-- The unigram/bigram comparison uses the same data partitions.
+## 7. Model comparison
 
-## 6. Results
-
-The scripts generate result files in `results/`. Do not write invented scores in this README. After running the project, copy the actual results into this section.
+The following results were obtained from the project execution.
 
 | Model | Validation macro F1 | Test accuracy | Test macro F1 |
 |---|---:|---:|---:|
-| TF-IDF + Logistic Regression | Run script | Run script | Run script |
-| TF-IDF + Multinomial Naive Bayes | Run script | Run script | Run script |
-| TF-IDF + Linear SVM | Run script | Run script | Run script |
+| TF-IDF + Logistic Regression | 89.87% | 90.28% | 90.28% |
+| TF-IDF + Multinomial Naive Bayes | 88.41% | 89.22% | 89.22% |
+| TF-IDF + Linear SVM | **91.34%** | **91.69%** | **91.69%** |
 
-**Selected model:** To be filled in after running `python -m src.train`.
+Linear SVM was selected because it achieved the highest validation macro F1. It also achieved the highest test accuracy and macro F1.
 
-## 7. Limitations
+### Best model test results
 
-- The dataset contains English movie reviews, so results may not transfer to other languages or domains.
-- Sarcasm, irony, mixed opinions and cultural context can be difficult to classify.
-- Dataset labels may not capture every nuance of a review.
-- The model learns statistical patterns rather than human-like understanding.
+- Test reviews: 9,916
+- Correct predictions: 9,092
+- Incorrect predictions: 824
+- Accuracy: 91.69%
+- Macro precision: 91.72%
+- Macro recall: 91.69%
+- Macro F1: 91.69%
 
-## 8. Reproducibility
+### Confusion matrix
 
-The split uses a fixed random seed in `src/config.py`. Run the commands above from a fresh clone to recreate the cleaned data, comparison and saved model.
+| Actual / Predicted | Negative | Positive |
+|---|---:|---:|
+| Negative | 4,468 | 471 |
+| Positive | 353 | 4,624 |
+
+## 8. Preprocessing experiment
+
+A validation experiment compared Logistic Regression using unigram-only TF-IDF with unigram-and-bigram TF-IDF.
+
+| Representation | Validation accuracy | Validation macro F1 |
+|---|---:|---:|
+| Unigrams only | 89.31% | 89.31% |
+| Unigrams + bigrams | 89.87% | 89.87% |
+
+Adding bigrams improved validation accuracy and macro F1 by approximately 0.56 percentage points. This suggests that two-word phrases provided useful information for sentiment classification in this experiment.
+
+## 9. Error analysis
+
+The selected model made 824 incorrect predictions on the held-out test set.
+
+Reviewing misclassified examples showed challenges involving:
+
+- Mixed positive and negative opinions in the same review.
+- Reviews that praise some aspects but criticize others.
+- Context-dependent expressions and nuanced language.
+- Long reviews containing words associated with both sentiment classes.
+
+These examples demonstrate that traditional TF-IDF models can identify useful word patterns but may struggle with context, irony and complex opinions.
+
+## 10. Limitations and future work
+
+The project focuses on English-language movie reviews and binary sentiment labels. Its performance may not transfer to other languages or domains.
+
+TF-IDF represents text through word and phrase statistics rather than deep contextual meaning. Future improvements could include Word2Vec, contextual embeddings, transformer-based models, and evaluation on reviews from other domains.
+
+## 11. Reproducibility
+
+The source code, configuration, requirements and result-generation scripts are included in this repository. The fixed random seed supports reproducibility when the same dataset and software environment are used.
+
+## References
+
+- IMDb 50K Movie Reviews dataset: https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews
+- NLP for Machine Learning Bootcamp: https://github.com/somastllc/nov-nlp-for-machine-learning-bootcamp
