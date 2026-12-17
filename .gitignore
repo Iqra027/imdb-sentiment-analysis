@@ -1,0 +1,22 @@
+# Virtual environment and Python cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local datasets: respect dataset licensing
+data/raw/*
+data/processed/*
+!data/README.md
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Generated model and result artifacts
+models/*.joblib
+!models/.gitkeep
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

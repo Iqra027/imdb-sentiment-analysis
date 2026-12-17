@@ -1,0 +1,15 @@
+{
+  "selected_model": "Linear SVM",
+  "selection_rule": "Highest validation macro F1",
+  "test_metrics": {
+    "accuracy": 0.9169019766034692,
+    "precision_macro": 0.9171675522467841,
+    "recall_macro": 0.9168551526534103,
+    "f1_macro": 0.9168814047057905,
+    "f1_positive": 0.9181890389197777,
+    "f1_negative": 0.9155737704918033
+  },
+  "test_rows": 9916,
+  "misclassified_test_rows": 824,
+  "saved_model": "models\\best_sentiment_pipeline.joblib"
+}
